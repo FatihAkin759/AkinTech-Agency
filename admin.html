@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AkınTech | Yönetici & İçerik Yönetim Paneli</title>
+  
+  <meta name="description" content="AkınTech Admin & Veritabanı Yönetim Paneli">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyberDark: '#030712',
+            cyberCard: 'rgba(17, 24, 39, 0.85)',
+            cyberBorder: 'rgba(255, 255, 255, 0.08)'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide & Confetti CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#030712] text-gray-100 cyber-grid-bg min-h-screen relative selection:bg-cyan-500 selection:text-black">
+
+  <div id="toast-container"></div>
+
+  <!-- ========================================================================
+       LOGIN GATE OVERLAY (GİRİŞ EKRANI)
+       ======================================================================== -->
+  <div id="admin-login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/90 backdrop-blur-2xl">
+    <div class="glass-panel max-w-md w-full p-8 border border-cyan-500/40 relative shadow-2xl">
+      
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 text-white">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-display font-bold text-white">AkınTech Admin Portal</h2>
+          <span class="text-xs text-cyan-400 font-mono">Güvenli Yönetim Girişi</span>
+        </div>
+      </div>
+
+      <p class="text-gray-300 text-xs mb-6 leading-relaxed">
+        Projeleri düzenlemek, yeni iş eklemek ve gelen teklif taleplerini incelemek için şifrenizi girin.
+      </p>
+
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1.5">Yönetici Şifresi</label>
+          <input type="password" id="admin-password-input" required placeholder="Varsayılan: admin123" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white placeholder:text-gray-600 focus:border-cyan-400 outline-none font-mono">
+        </div>
+
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+          <span>Giriş Yap</span>
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+        </button>
+
+        <button type="button" id="quick-demo-login-btn" class="w-full py-2.5 rounded-xl bg-gray-800/80 hover:bg-gray-800 border border-gray-700 text-xs font-mono text-cyan-300 transition-colors">
+          ⚡ Tek Tıkla Giriş (Şifre: admin123)
+        </button>
+
+        <div class="text-[11px] text-gray-400 text-center pt-2">
+          <a href="index.html" class="hover:text-cyan-400 underline">← Web Sitesine Geri Dön</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN ADMIN APP LAYOUT (GİRİŞ YAPILDIKTAN SONRA GÖRÜNÜR)
+       ======================================================================== -->
+  <div id="admin-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Admin Sidebar -->
+    <aside class="w-full lg:w-64 bg-gray-950/95 border-r border-gray-800/80 p-6 flex flex-col justify-between shrink-0">
+      <div>
+        <!-- Logo -->
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-base text-white">AKINTECH</div>
+            <div class="text-[9px] font-mono text-emerald-400 uppercase tracking-wider">ADMIN v2.0 &bull; LIVE</div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="space-y-1.5 font-medium text-xs font-mono">
+          <button class="admin-nav-btn active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-colors bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" data-tab="tab-overview">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Genel Bakış</span>
+          </button>
+
+          <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-colors text-gray-400 hover:text-white hover:bg-gray-900" data-tab="tab-projects">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            <span>Proje Yönetimi</span>
+          </button>
+
+          <button class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left transition-colors text-gray-400 hover:text-white hover:bg-gray-900" data-tab="tab-inquiries">
+            <div class="flex items-center gap-3">
+              <i data-lucide="inbox" class="w-4 h-4"></i>
+              <span>Gelen Teklifler</span>
+            </div>
+            <span id="sidebar-inquiry-badge" class="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 font-bold">3</span>
+          </button>
+
+          <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-colors text-gray-400 hover:text-white hover:bg-gray-900" data-tab="tab-database">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>Veritabanı & Yedek</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="pt-6 border-t border-gray-800 space-y-3">
+        <a href="index.html" target="_blank" class="flex items-center gap-2 text-xs text-gray-400 hover:text-cyan-400 font-mono transition-colors">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Siteyi Önizle (Yeni Sekme)</span>
+        </a>
+
+        <button id="admin-logout-btn" class="w-full flex items-center gap-2 text-xs text-rose-400 hover:text-rose-300 font-mono py-2 transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Yönetimden Çıkış Yap</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Admin Content Area -->
+    <div class="flex-1 flex flex-col overflow-y-auto">
+      
+      <!-- Top Bar -->
+      <header class="h-16 border-b border-gray-800 bg-gray-950/80 px-6 sm:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs font-mono text-gray-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="admin-clock">Canlı Panel Bağlantısı</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <span class="text-xs font-mono text-gray-300 bg-gray-900 border border-gray-800 px-3 py-1.5 rounded-xl">
+            Yönetici: <strong class="text-white">Admin</strong>
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Body Panels -->
+      <main class="p-6 sm:p-8 space-y-8 flex-1">
+
+        <!-- ==================================================================
+             TAB 1: GENEL BAKIŞ (OVERVIEW DASHBOARD)
+             ================================================================== -->
+        <section id="tab-overview" class="admin-tab-content space-y-8">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-display font-bold text-white">Genel Bakış & Metrikler</h1>
+              <p class="text-xs text-gray-400 font-mono mt-1">Sistemdeki projeler, gelen teklifler ve veritabanı durumu.</p>
+            </div>
+
+            <button id="quick-add-project-btn" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Yeni Proje Ekle</span>
+            </button>
+          </div>
+
+          <!-- 4 Stats Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            
+            <div class="glass-panel p-6 border border-cyan-500/30">
+              <div class="text-xs font-mono text-gray-400 uppercase mb-2">Toplam Projeler</div>
+              <div id="stat-total-projects" class="text-3xl font-display font-extrabold text-white text-gradient">6</div>
+              <div class="text-[11px] font-mono text-cyan-400 mt-2">Canlıda ve portfolyoda aktif</div>
+            </div>
+
+            <div class="glass-panel p-6 border border-emerald-500/30">
+              <div class="text-xs font-mono text-gray-400 uppercase mb-2">Gelen Teklif Talepleri</div>
+              <div id="stat-total-inquiries" class="text-3xl font-display font-extrabold text-emerald-400">3</div>
+              <div class="text-[11px] font-mono text-emerald-300 mt-2">Web formlarından kaydedildi</div>
+            </div>
+
+            <div class="glass-panel p-6 border border-purple-500/30">
+              <div class="text-xs font-mono text-gray-400 uppercase mb-2">Yıllık Ciro Hacmi</div>
+              <div class="text-3xl font-display font-extrabold text-purple-400">₺ 150M+</div>
+              <div class="text-[11px] font-mono text-purple-300 mt-2">Müşteri mağaza hacimleri</div>
+            </div>
+
+            <div class="glass-panel p-6 border border-amber-500/30">
+              <div class="text-xs font-mono text-gray-400 uppercase mb-2">LocalDB Motoru</div>
+              <div class="text-xl font-display font-bold text-white">v2.0 Aktif</div>
+              <div class="text-[11px] font-mono text-emerald-400 mt-2">● Çevrimdışı & Anlık Senkronize</div>
+            </div>
+
+          </div>
+
+          <!-- Recent Inquiries Section in Overview -->
+          <div class="glass-panel p-6 border border-gray-800">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-lg text-white">Son Gelen Teklif Talepleri</h3>
+              <button onclick="document.querySelector('[data-tab=\'tab-inquiries\']').click()" class="text-xs font-mono text-cyan-400 hover:underline">Tümünü İncele →</button>
+            </div>
+            
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-gray-800 text-gray-400">
+                    <th class="pb-3">Tarih</th>
+                    <th class="pb-3">Müşteri / Şirket</th>
+                    <th class="pb-3">İstenen Hizmet</th>
+                    <th class="pb-3">Bütçe</th>
+                    <th class="pb-3">Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-recent-inquiries-body" class="divide-y divide-gray-800/60 text-gray-300">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             TAB 2: PROJE YÖNETİMİ (PROJECTS CRUD)
+             ================================================================== -->
+        <section id="tab-projects" class="admin-tab-content space-y-6 hidden">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-display font-bold text-white">Proje & Vaka Yönetimi</h1>
+              <p class="text-xs text-gray-400 font-mono mt-1">Buradan eklenen veya düzenlenen tüm projeler otomatik olarak portfolyoya yansır.</p>
+            </div>
+
+            <button id="add-new-project-btn" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Yeni Proje Ekle</span>
+            </button>
+          </div>
+
+          <!-- Projects Table -->
+          <div class="glass-panel p-6 border border-gray-800 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-gray-800 text-gray-400">
+                    <th class="pb-3">Görsel</th>
+                    <th class="pb-3">Proje Başlığı</th>
+                    <th class="pb-3">Kategori</th>
+                    <th class="pb-3">Müşteri</th>
+                    <th class="pb-3">Başarı Metriği</th>
+                    <th class="pb-3">Bütçe</th>
+                    <th class="pb-3 text-right">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-projects-table-body" class="divide-y divide-gray-800/60 text-gray-300">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             TAB 3: GELEN TEKLİFLER (INQUIRIES INBOX)
+             ================================================================== -->
+        <section id="tab-inquiries" class="admin-tab-content space-y-6 hidden">
+          
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-display font-bold text-white">Gelen Teklif Talepleri & Başvurular</h1>
+            <p class="text-xs text-gray-400 font-mono mt-1">Ziyaretçilerin web sitesindeki teklif formlarından gönderdiği tüm mesajlar anında buraya düşer.</p>
+          </div>
+
+          <div class="glass-panel p-6 border border-gray-800">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-gray-800 text-gray-400">
+                    <th class="pb-3">Tarih</th>
+                    <th class="pb-3">Adı Soyadı & Firma</th>
+                    <th class="pb-3">İletişim Bilgileri</th>
+                    <th class="pb-3">Hizmet & Bütçe</th>
+                    <th class="pb-3">Mesaj & Detay</th>
+                    <th class="pb-3">Durum</th>
+                    <th class="pb-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-inquiries-table-body" class="divide-y divide-gray-800/60 text-gray-300">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             TAB 4: VERİTABANI & YEDEKLEME (DATABASE BACKUP)
+             ================================================================== -->
+        <section id="tab-database" class="admin-tab-content space-y-6 hidden">
+          
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-display font-bold text-white">Veritabanı Yönetimi & Yedekleme</h1>
+            <p class="text-xs text-gray-400 font-mono mt-1">Projelerinizi ve gelen teklifleri JSON olarak dışa aktarabilir, içe aktarabilir veya sıfırlayabilirsiniz.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Export -->
+            <div class="glass-panel p-6 border border-cyan-500/30 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center mb-4">
+                  <i data-lucide="download" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-white text-base">Veritabanını Dışa Aktar</h3>
+                <p class="text-gray-400 text-xs mt-2 leading-relaxed">
+                  Tüm projeleri ve teklifleri tek tıkla `.json` dosyası olarak bilgisayarınıza indirin.
+                </p>
+              </div>
+              <button id="db-export-btn" class="btn-primary w-full py-2.5 rounded-xl font-bold text-xs mt-6">
+                JSON Olarak İndir
+              </button>
+            </div>
+
+            <!-- Import -->
+            <div class="glass-panel p-6 border border-purple-500/30 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-4">
+                  <i data-lucide="upload" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-white text-base">Yedekten Geri Yükle</h3>
+                <p class="text-gray-400 text-xs mt-2 leading-relaxed">
+                  Önceden aldığınız bir `.json` yedek dosyasını yükleyerek veritabanını güncelleyin.
+                </p>
+              </div>
+              <div class="mt-6">
+                <input type="file" id="db-import-file-input" accept=".json" class="hidden">
+                <button onclick="document.getElementById('db-import-file-input').click()" class="btn-secondary w-full py-2.5 rounded-xl font-bold text-xs">
+                  JSON Dosyası Seç
+                </button>
+              </div>
+            </div>
+
+            <!-- Reset -->
+            <div class="glass-panel p-6 border border-rose-500/30 flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-4">
+                  <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-white text-base">Fabrika Ayarlarına Dön</h3>
+                <p class="text-gray-400 text-xs mt-2 leading-relaxed">
+                  Örnek 6 projeyi ve teklif verilerini orijinal haline geri döndürün.
+                </p>
+              </div>
+              <button id="db-reset-btn" class="w-full py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 font-bold text-xs mt-6 transition-colors">
+                Veritabanını Sıfırla
+              </button>
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: YENİ PROJE EKLE / DÜZENLE
+       ======================================================================== -->
+  <div id="project-form-modal" class="fixed inset-0 z-50 modal-overlay hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-2xl w-full border border-cyan-500/40 p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      
+      <button id="project-form-close-btn" class="absolute top-4 right-4 p-2 rounded-xl bg-gray-900 text-gray-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <h3 id="modal-form-heading" class="text-xl font-display font-bold text-white mb-4">Yeni Proje Ekle</h3>
+
+      <form id="project-crud-form" class="space-y-4 text-xs font-mono">
+        <input type="hidden" id="form-project-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-300 mb-1">Proje Başlığı *</label>
+            <input type="text" id="form-title" required placeholder="Örn: Luxe Store E-Ticaret" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Müşteri / Şirket *</label>
+            <input type="text" id="form-client" required placeholder="Örn: Luxe Moda Ltd." class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-gray-300 mb-1">Kategori *</label>
+            <select id="form-category" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-400">
+              <option value="ecommerce">E-Ticaret</option>
+              <option value="mobile">Mobil Uygulama</option>
+              <option value="b2b">B2B & Özel Yazılım</option>
+              <option value="corporate">Kurumsal Web</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Bütçe</label>
+            <input type="text" id="form-budget" placeholder="Örn: 65.000 ₺" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Teslim Süresi</label>
+            <input type="text" id="form-duration" placeholder="Örn: 3 Hafta" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-300 mb-1">Başarı Metriği / Ciro Artışı</label>
+            <input type="text" id="form-metric" placeholder="Örn: +%280 Online Ciro" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">Kapak Görseli URL (Unsplash)</label>
+            <input type="url" id="form-cover-image" placeholder="https://images.unsplash.com/..." class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-300 mb-1">Proje Kısa Özeti *</label>
+          <textarea id="form-summary" rows="2" required placeholder="Projenin genel hedefleri ve sağlanan katma değer..." class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-300 mb-1">Karşılaşılan Zorluk (Challenge)</label>
+            <textarea id="form-challenge" rows="2" placeholder="Eski sitenin yavaşlığı, sepet terk..." class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-300 mb-1">AkınTech Çözümü (Solution)</label>
+            <textarea id="form-solution" rows="2" placeholder="Next.js mimarisi, Flutter mobil app..." class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-300 mb-1">Teknoloji Yığını (Virgülle ayırın)</label>
+          <input type="text" id="form-tech-stack" placeholder="Shopify, Flutter, Next.js, Iyzico" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-2.5 text-white outline-none focus:border-cyan-400">
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="document.getElementById('project-form-modal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl bg-gray-800 text-gray-300 hover:text-white">
+            İptal
+          </button>
+          <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl font-bold text-xs">
+            Kaydet & Yayınla
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Database & Admin Engine Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

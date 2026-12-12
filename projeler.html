@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeler & Portfolyo | AkınTech Başarı Hikayeleri</title>
+  
+  <meta name="description" content="AkınTech tarafından geliştirilen e-ticaret siteleri, iOS/Android mobil uygulamalar ve kurumsal web projeleri. Gerçek ciro artışları ve detaylı vaka analizleri.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyberDark: '#030712',
+            cyberCard: 'rgba(17, 24, 39, 0.75)',
+            cyberBorder: 'rgba(255, 255, 255, 0.08)'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide & Confetti CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#030712] text-gray-100 cyber-grid-bg relative selection:bg-cyan-500 selection:text-black">
+
+  <canvas id="neural-canvas"></canvas>
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+  <div id="toast-container"></div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/905000000000?text=Merhaba%20AkınTech,%20portfolyonuzdaki%20projeler%20hakkında%20konuşmak%20istiyorum." target="_blank" class="whatsapp-float" title="WhatsApp ile Hızlı İletişim">
+    <i data-lucide="message-circle" class="w-7 h-7"></i>
+  </a>
+
+  <!-- ========================================================================
+       TOP NAVBAR
+       ======================================================================== -->
+  <header class="fixed top-0 left-0 w-full z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition-transform duration-300">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-xl tracking-wider text-white">AKIN</span>
+            <span class="font-display font-bold text-xl tracking-wider text-gradient">TECH</span>
+          </div>
+          <span class="text-[9px] tracking-widest text-cyan-400 font-mono uppercase -mt-1">Digital Commerce & Apps</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+        <a href="index.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">Ana Sayfa</a>
+        <a href="hizmetler.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">Hizmetlerimiz</a>
+        <a href="projeler.html" class="nav-link active hover:text-cyan-400 transition-colors duration-200">Projeler & Portfolyo</a>
+        <a href="fiyatlandirma.html" class="nav-link hover:text-cyan-400 transition-colors duration-200 flex items-center gap-1">
+          <span>Fiyatlandırma</span>
+          <span class="px-1.5 py-0.2 text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded font-mono font-bold">Şeffaf</span>
+        </a>
+        <a href="iletisim.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">İletişim</a>
+      </nav>
+
+      <div class="hidden lg:flex items-center gap-4">
+        <a href="admin.html" class="px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-800 text-xs text-gray-400 hover:text-cyan-300 font-mono flex items-center gap-1.5">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Admin</span>
+        </a>
+
+        <div class="flex items-center gap-1.5 bg-gray-900/80 px-2 py-1.5 rounded-full border border-gray-800" title="Vurgu Rengini Değiştir">
+          <button class="theme-picker-btn w-4 h-4 rounded-full bg-cyan-400 hover:scale-125 transition-transform" data-accent="cyan"></button>
+          <button class="theme-picker-btn w-4 h-4 rounded-full bg-emerald-400 hover:scale-125 transition-transform" data-accent="emerald"></button>
+          <button class="theme-picker-btn w-4 h-4 rounded-full bg-purple-400 hover:scale-125 transition-transform" data-accent="purple"></button>
+          <button class="theme-picker-btn w-4 h-4 rounded-full bg-amber-400 hover:scale-125 transition-transform" data-accent="amber"></button>
+        </div>
+
+        <a href="iletisim.html" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+          <span>Teklif Al</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="md:hidden p-2.5 rounded-xl bg-gray-900 border border-gray-800 text-gray-300 hover:text-white">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden px-6 pt-4 pb-8 border-b border-gray-800 bg-gray-950/95 backdrop-blur-2xl">
+      <div class="flex flex-col gap-4 text-base font-medium">
+        <a href="index.html" class="text-gray-300 hover:text-cyan-400 py-1">Ana Sayfa</a>
+        <a href="hizmetler.html" class="text-gray-300 hover:text-cyan-400 py-1">Hizmetlerimiz</a>
+        <a href="projeler.html" class="text-cyan-400 py-1 font-bold">Projeler & Portfolyo</a>
+        <a href="fiyatlandirma.html" class="text-gray-300 hover:text-cyan-400 py-1">Fiyatlandırma & Paketler</a>
+        <a href="iletisim.html" class="text-gray-300 hover:text-cyan-400 py-1">İletişim</a>
+        <a href="admin.html" class="text-xs text-gray-400 hover:text-white py-1">🔒 Admin Girişi</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 pt-28">
+
+    <!-- Hero Header -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto">
+      <div class="shimmer-badge px-4 py-1.5 rounded-full text-xs font-mono font-semibold text-cyan-300 inline-flex items-center gap-2 mb-4">
+        <i data-lucide="award" class="w-3.5 h-3.5"></i>
+        <span>Canlı Veritabanı & Vaka Analizleri</span>
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-display font-extrabold text-white tracking-tight">
+        İmza Attığımız <br>
+        <span class="text-gradient">Başarı Hikayeleri</span>
+      </h1>
+      <p class="text-gray-300 text-base sm:text-lg mt-6 leading-relaxed">
+        Geliştirdiğimiz her proje, markalarımızın satışlarını katlamak ve kullanıcı deneyimini mükemmelleştirmek için tasarlanmıştır. Detaylı vaka analizini incelemek için kartlara tıklayın:
+      </p>
+
+      <!-- Category Filter Pills -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-2 bg-gray-900/90 p-1.5 rounded-2xl border border-gray-800 max-w-xl mx-auto">
+        <button class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold transition-all" data-filter="all">Tümü</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition-all" data-filter="ecommerce">E-Ticaret</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition-all" data-filter="mobile">Mobil Uygulama</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition-all" data-filter="b2b">B2B & Özel Yazılım</button>
+        <button class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition-all" data-filter="corporate">Kurumsal Web</button>
+      </div>
+    </section>
+
+    <!-- Dynamic Projects Grid Container (Populated from DB) -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div id="dynamic-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Rendered by JS from DB -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-900 bg-gray-950/95 text-gray-400 text-sm py-12 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs">
+      <p>&copy; 2026 AkınTech Yazılım & Dijital Çözümler A.Ş. Tüm hakları saklıdır.</p>
+      <div class="flex gap-6 mt-4 sm:mt-0 font-mono text-[11px]">
+        <a href="admin.html" class="text-gray-400 hover:text-cyan-400 flex items-center gap-1">
+          <i data-lucide="lock" class="w-3 h-3"></i> Yönetici Paneli
+        </a>
+        <a href="fiyatlandirma.html" class="hover:text-cyan-400">Fiyatlandırma</a>
+        <a href="iletisim.html" class="hover:text-cyan-400">Teklif Al</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Database & Script Engines -->
+  <script src="js/db.js"></script>
+  <script src="js/script.js"></script>
+
+  <!-- Live Dynamic Rendering Script for Projects Grid -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('dynamic-projects-grid');
+      if (!container) return;
+
+      const projects = window.DB.getProjects();
+
+      function renderList(list) {
+        container.innerHTML = '';
+        if (list.length === 0) {
+          container.innerHTML = '<div class="col-span-3 text-center py-12 text-gray-500 font-mono">Bu kategoride henüz proje bulunmuyor.</div>';
+          return;
+        }
+
+        list.forEach((proj) => {
+          const card = document.createElement('div');
+          card.className = 'project-card tilt-card glass-panel overflow-hidden group cursor-pointer transition-all duration-300';
+          card.setAttribute('data-category', proj.category);
+
+          let badgeColor = 'bg-cyan-950/80 border-cyan-500/40 text-cyan-300';
+          if (proj.category === 'mobile') badgeColor = 'bg-blue-950/80 border-blue-500/40 text-blue-300';
+          if (proj.category === 'b2b') badgeColor = 'bg-purple-950/80 border-purple-500/40 text-purple-300';
+          if (proj.category === 'corporate') badgeColor = 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300';
+
+          card.innerHTML = `
+            <div class="relative h-60 overflow-hidden" onclick="location.href='proje-detay.html?id=${proj.id}'">
+              <img src="${proj.coverImage}" alt="${proj.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+              <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/40 to-transparent"></div>
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-mono font-semibold border ${badgeColor}">
+                ${proj.categoryLabel || proj.category.toUpperCase()}
+              </span>
+            </div>
+            <div class="p-6">
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-cyan-400 transition-colors" onclick="location.href='proje-detay.html?id=${proj.id}'">
+                ${proj.title}
+              </h3>
+              <p class="text-gray-400 text-xs mt-2 line-clamp-2">${proj.summary}</p>
+              <div class="mt-4 pt-4 border-t border-gray-800 flex items-center justify-between font-mono text-xs">
+                <span class="text-emerald-400 font-bold">${proj.metric}</span>
+                <a href="proje-detay.html?id=${proj.id}" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  Vaka İncelemesi <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      renderList(projects);
+
+      // Category filter buttons
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active', 'bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40'));
+          btn.classList.add('active', 'bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+
+          const filter = btn.getAttribute('data-filter');
+          if (filter === 'all') {
+            renderList(projects);
+          } else {
+            const filtered = projects.filter((p) => p.category === filter);
+            renderList(filtered);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

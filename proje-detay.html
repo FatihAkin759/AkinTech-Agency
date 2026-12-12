@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proje İnceleme & Vaka Analizi | AkınTech</title>
+  
+  <meta name="description" content="AkınTech proje inceleme ve vaka analizi: Mimari çözümler, ciro artışları, kullanılan teknolojiler ve müşteri yorumu.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyberDark: '#030712',
+            cyberCard: 'rgba(17, 24, 39, 0.75)',
+            cyberBorder: 'rgba(255, 255, 255, 0.08)'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide & Confetti CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#030712] text-gray-100 cyber-grid-bg relative selection:bg-cyan-500 selection:text-black">
+
+  <canvas id="neural-canvas"></canvas>
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+  <div id="toast-container"></div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/905000000000?text=Merhaba%20AkınTech,%20incelediğim%20proje%20hakkında%20bilgi%20almak%20istiyorum." target="_blank" class="whatsapp-float" title="WhatsApp ile Hızlı İletişim">
+    <i data-lucide="message-circle" class="w-7 h-7"></i>
+  </a>
+
+  <!-- ========================================================================
+       TOP NAVBAR
+       ======================================================================== -->
+  <header class="fixed top-0 left-0 w-full z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition-transform duration-300">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-xl tracking-wider text-white">AKIN</span>
+            <span class="font-display font-bold text-xl tracking-wider text-gradient">TECH</span>
+          </div>
+          <span class="text-[9px] tracking-widest text-cyan-400 font-mono uppercase -mt-1">Case Study & Insights</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+        <a href="index.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">Ana Sayfa</a>
+        <a href="hizmetler.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">Hizmetlerimiz</a>
+        <a href="projeler.html" class="nav-link active hover:text-cyan-400 transition-colors duration-200">Projeler & Portfolyo</a>
+        <a href="fiyatlandirma.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">Fiyatlandırma</a>
+        <a href="iletisim.html" class="nav-link hover:text-cyan-400 transition-colors duration-200">İletişim</a>
+      </nav>
+
+      <div class="hidden lg:flex items-center gap-4">
+        <a href="projeler.html" class="btn-secondary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Tüm Projeler</span>
+        </a>
+
+        <a href="iletisim.html" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+          <span>Teklif Al</span>
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="md:hidden p-2.5 rounded-xl bg-gray-900 border border-gray-800 text-gray-300 hover:text-white">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+
+    </div>
+  </header>
+
+  <main class="relative z-10 pt-28 pb-20">
+
+    <!-- Case Study Container -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Breadcrumb Navigation -->
+      <nav class="flex items-center gap-2 text-xs font-mono text-gray-400 mb-6">
+        <a href="index.html" class="hover:text-cyan-400">Ana Sayfa</a>
+        <span>/</span>
+        <a href="projeler.html" class="hover:text-cyan-400">Projeler</a>
+        <span>/</span>
+        <span id="breadcrumb-title" class="text-cyan-300">Vaka İncelemesi</span>
+      </nav>
+
+      <!-- Case Study Header Banner -->
+      <div class="space-y-4 mb-10">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="detail-category-badge" class="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-950 border border-cyan-500/40 text-cyan-300">
+            E-TİCARET & MOBİL
+          </span>
+          <span id="detail-metric-badge" class="px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-950 border border-emerald-500/40 text-emerald-300">
+            +%310 Online Ciro Artışı
+          </span>
+        </div>
+
+        <h1 id="detail-title" class="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-white tracking-tight leading-tight">
+          Vogue Atelier Couture
+        </h1>
+
+        <p id="detail-summary" class="text-base sm:text-xl text-gray-300 max-w-4xl font-light leading-relaxed">
+          Lüks hazır giyim markası için özel Shopify + Flutter iOS & Android mobil mağaza altyapısı.
+        </p>
+      </div>
+
+      <!-- Quick Project Meta Specs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 rounded-2xl glass-panel border border-gray-800 mb-10 text-xs font-mono">
+        <div>
+          <span class="text-gray-400 block mb-1">Müşteri / Marka:</span>
+          <strong id="detail-client" class="text-white text-sm">Vogue Atelier A.Ş.</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block mb-1">Yıl & Süre:</span>
+          <strong id="detail-year-duration" class="text-white text-sm">2026 &bull; 4 Hafta</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block mb-1">Yatırım Bütçesi:</span>
+          <strong id="detail-budget" class="text-cyan-400 text-sm">75.000 ₺</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block mb-1">AkınTech Mimarisi:</span>
+          <strong class="text-emerald-400 text-sm">Production-Ready</strong>
+        </div>
+      </div>
+
+      <!-- Hero Gallery Component -->
+      <div class="glass-panel p-4 rounded-3xl overflow-hidden border border-gray-800 mb-14">
+        <div class="h-72 sm:h-[480px] w-full rounded-2xl overflow-hidden relative shadow-2xl">
+          <img id="detail-cover-image" src="" alt="Proje Görseli" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent"></div>
+        </div>
+
+        <!-- Thumbnails (Optional extra gallery) -->
+        <div id="detail-gallery-thumbs" class="flex gap-3 mt-4 overflow-x-auto pb-2"></div>
+      </div>
+
+      <!-- Measurable Business Impact (ROI Metrics) -->
+      <div class="mb-14">
+        <h2 class="text-2xl font-display font-bold text-white mb-6 flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-6 h-6 text-emerald-400"></i>
+          <span>Ölçülebilir İş Sonuçları & ROI</span>
+        </h2>
+
+        <div id="detail-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- In-Depth Problem & Solution Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
+        
+        <!-- Challenge -->
+        <div class="glass-panel p-8 border border-red-500/20 relative overflow-hidden">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-4">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-2xl font-display font-bold text-white mb-3">Karşılaşılan Sorunlar & Zorluk</h3>
+          <p id="detail-challenge" class="text-gray-300 text-sm leading-relaxed">
+            Müşterinin eski web sitesindeki yavaşlık ve sepet terk oranları...
+          </p>
+        </div>
+
+        <!-- Solution -->
+        <div class="glass-panel p-8 border border-cyan-500/30 relative overflow-hidden">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center mb-4">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-2xl font-display font-bold text-white mb-3">AkınTech Mühendislik Çözümü</h3>
+          <p id="detail-solution" class="text-gray-300 text-sm leading-relaxed">
+            Next.js ve Flutter ile geliştirilen uçtan uca modern mimari...
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Tech Stack Badges -->
+      <div class="glass-panel p-8 border border-gray-800 mb-14">
+        <h3 class="text-xl font-display font-bold text-white mb-4 flex items-center gap-2">
+          <i data-lucide="code" class="w-5 h-5 text-cyan-400"></i>
+          <span>Kullanılan Teknoloji Yığını (Tech Stack)</span>
+        </h3>
+        <div id="detail-tech-stack" class="flex flex-wrap gap-2.5">
+          <!-- Badges populated by JS -->
+        </div>
+      </div>
+
+      <!-- Client Testimonial Quote -->
+      <div id="detail-testimonial-card" class="glass-panel p-8 sm:p-10 border border-emerald-500/30 mb-14 relative overflow-hidden">
+        <div class="flex text-amber-400 mb-4 text-base">★★★★★</div>
+        <p id="detail-testimonial-quote" class="text-gray-200 text-base sm:text-lg italic leading-relaxed mb-6 font-light">
+          "AkınTech ile çalışmak markamız için bir dönüm noktası oldu."
+        </p>
+        <div class="flex items-center gap-3 pt-4 border-t border-gray-800">
+          <div class="w-12 h-12 rounded-full bg-cyan-600/30 flex items-center justify-center font-bold text-cyan-300 font-mono text-base">
+            MK
+          </div>
+          <div>
+            <div id="detail-testimonial-author" class="font-bold text-white text-sm">Yetkili Adı</div>
+            <div id="detail-testimonial-role" class="text-xs text-gray-400">Kurucu Ortak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Next Project Navigation & CTA Banner -->
+      <div class="glass-panel p-8 sm:p-12 border border-cyan-500/40 text-center relative overflow-hidden">
+        <h2 class="text-2xl sm:text-4xl font-display font-extrabold text-white">
+          Sizin Markanız İçin de <span class="text-gradient">Benzer Bir Başarı Yazalım</span>
+        </h2>
+        <p class="text-gray-300 text-sm sm:text-base max-w-2xl mx-auto mt-3">
+          Bu projede uyguladığımız dönüşüm odaklı metodolojiyi firmanıza uyarlayalım. 15 dakikada ücretsiz fizibilite ve net bütçe teklifi hazırlıyoruz.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-8">
+          <a href="iletisim.html" class="btn-primary px-8 py-3.5 rounded-xl font-bold text-sm flex items-center gap-2">
+            <span>Bu Mimaride Teklif İste</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="projeler.html" class="btn-secondary px-6 py-3.5 rounded-xl font-bold text-sm flex items-center gap-2">
+            <i data-lucide="grid" class="w-4 h-4"></i>
+            <span>Tüm Projelere Dön</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="border-t border-gray-900 bg-gray-950/95 text-gray-400 text-sm py-12 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs">
+      <p>&copy; 2026 AkınTech Yazılım & Dijital Çözümler A.Ş. Tüm hakları saklıdır.</p>
+      <div class="flex gap-6 mt-4 sm:mt-0 font-mono text-[11px]">
+        <a href="admin.html" class="text-gray-400 hover:text-cyan-400 flex items-center gap-1">
+          <i data-lucide="lock" class="w-3 h-3"></i> Yönetici Paneli
+        </a>
+        <a href="fiyatlandirma.html" class="hover:text-cyan-400">Fiyatlandırma</a>
+        <a href="iletisim.html" class="hover:text-cyan-400">Teklif Al</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Database & Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/script.js"></script>
+
+  <!-- Page Logic to Populate Details Dynamically -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const projectId = urlParams.get('id') || 'vogue-atelier';
+      
+      const project = window.DB.getProjectById(projectId);
+      if (!project) return;
+
+      document.title = `${project.title} | AkınTech Proje İnceleme`;
+
+      // Text fields
+      document.getElementById('breadcrumb-title').textContent = project.title;
+      document.getElementById('detail-title').textContent = project.title;
+      document.getElementById('detail-summary').textContent = project.summary;
+      document.getElementById('detail-category-badge').textContent = project.categoryLabel || project.category.toUpperCase();
+      document.getElementById('detail-metric-badge').textContent = project.metric;
+      document.getElementById('detail-client').textContent = project.client;
+      document.getElementById('detail-year-duration').textContent = `${project.year} • ${project.duration}`;
+      document.getElementById('detail-budget').textContent = project.budget;
+
+      // Cover image
+      const coverImg = document.getElementById('detail-cover-image');
+      if (coverImg) coverImg.src = project.coverImage;
+
+      // Gallery Thumbs
+      const thumbsContainer = document.getElementById('detail-gallery-thumbs');
+      if (thumbsContainer && project.gallery && project.gallery.length > 1) {
+        thumbsContainer.innerHTML = '';
+        project.gallery.forEach((imgUrl) => {
+          const thumb = document.createElement('img');
+          thumb.src = imgUrl;
+          thumb.className = 'w-24 h-16 object-cover rounded-xl border border-gray-700 cursor-pointer hover:border-cyan-400 transition-colors shrink-0';
+          thumb.onclick = () => { coverImg.src = imgUrl; };
+          thumbsContainer.appendChild(thumb);
+        });
+      }
+
+      // Results / ROI metrics
+      const resultsGrid = document.getElementById('detail-results-grid');
+      if (resultsGrid && project.results) {
+        resultsGrid.innerHTML = '';
+        project.results.forEach((res) => {
+          const card = document.createElement('div');
+          card.className = 'p-5 rounded-2xl glass-panel border border-emerald-500/20';
+          card.innerHTML = `
+            <div class="text-xs font-mono text-gray-400 mb-1">${res.label}</div>
+            <div class="text-3xl font-display font-extrabold text-emerald-400 text-glow mb-1">${res.value}</div>
+            <div class="text-xs text-gray-300 font-light">${res.desc}</div>
+          `;
+          resultsGrid.appendChild(card);
+        });
+      }
+
+      // Problem & Solution
+      document.getElementById('detail-challenge').textContent = project.challenge;
+      document.getElementById('detail-solution').textContent = project.solution;
+
+      // Tech Stack
+      const techStackContainer = document.getElementById('detail-tech-stack');
+      if (techStackContainer && project.techStack) {
+        techStackContainer.innerHTML = '';
+        project.techStack.forEach((tech) => {
+          const badge = document.createElement('span');
+          badge.className = 'px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-xs font-mono text-cyan-300';
+          badge.textContent = tech;
+          techStackContainer.appendChild(badge);
+        });
+      }
+
+      // Testimonial
+      if (project.testimonial) {
+        document.getElementById('detail-testimonial-quote').textContent = `"${project.testimonial.quote}"`;
+        document.getElementById('detail-testimonial-author').textContent = project.testimonial.author;
+        document.getElementById('detail-testimonial-role').textContent = project.testimonial.role;
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
